@@ -25,6 +25,10 @@
       --undone: #B3AEA6;
       --vomit: #BC4A38;
       --pant: #2B7F83;
+      --inj: #7E4F93;
+      --on-inj: #FFFFFF;
+      --inj-soft: #F3EAF7;
+      --vomit-soft: #FBECE8;
       --missed-bg: #FCEFE9;
       --missed-border: #F0D2C4;
       --today-bg: #FEF8F4;
@@ -60,6 +64,10 @@
         --undone: #6B655C;
         --vomit: #B8432F;
         --pant: #2B7F83;
+        --inj: #C9A2DC;
+        --on-inj: #1B1917;
+        --inj-soft: #352A3C;
+        --vomit-soft: #3A2622;
         --missed-bg: #3A2822;
         --missed-border: #5E4036;
         --today-bg: #2E2520;
@@ -201,12 +209,148 @@
     .today-title { font-size: 16px; font-weight: 700; }
     .today-date  { font-size: 12.5px; color: var(--muted); }
 
-    .doses, .symacts {
+    .doses, .symacts, .breaths {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .symacts { margin-top: 10px; }
+
+    /* 每一區（吃藥／打針／呼吸／症狀／備註）的小標題 */
+    .sec { margin-top: 16px; }
+    #todayMain > .sec:first-child, #dayMain > .sec:first-child { margin-top: 0; }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .sec-title { font-size: 13.5px; font-weight: 700; }
+    .sec-sub { font-size: 12px; color: var(--muted); }
+    .note-state { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+
+    /* 打針 */
+    .inj-box {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg);
+      padding: 11px 12px 12px;
+    }
+    .inj-next { font-size: 14.5px; font-weight: 600; margin-bottom: 8px; }
+    .inj-next b { font-size: 17px; }
+    .inj-next small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+    .inj-next.late { color: var(--err); }
+    .inj-next.late small { color: var(--err); }
+    .inj-times { display: flex; flex-wrap: wrap; gap: 6px; }
+    .inj-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--inj);
+      background: var(--inj-soft);
+      border-radius: 999px;
+      padding: 3px 11px;
+    }
+    .inj-empty { font-size: 12.5px; color: var(--muted); }
+    .inj-actions { display: flex; gap: 8px; margin-top: 11px; }
+    .inj-now, .add-btn {
+      min-height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: var(--inj);
+      color: var(--on-inj);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .inj-now { flex: 2; }
+    .add-btn { padding: 0 20px; flex-shrink: 0; }
+    .inj-edit {
+      flex: 1;
+      min-height: 46px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--white);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .inj-now:active, .inj-edit:active, .add-btn:active, .br-btn:active, .step-btn:active { transform: scale(0.97); }
+
+    /* 呼吸次數 */
+    .br-btn {
+      min-height: 66px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .br-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .br-val { font-size: 21px; font-weight: 700; line-height: 1.1; }
+    .br-val small { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+    .br-btn.none .br-val { font-size: 14px; color: var(--accent-strong); }
+
+    /* 嘔吐次數（− 次數 +） */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 58px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 5px;
+    }
+    .stepper.on { border-color: var(--vomit); background: var(--vomit-soft); }
+    .step-btn {
+      width: 44px; height: 44px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .step-btn:disabled { opacity: 0.35; cursor: default; }
+    .step-mid { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+    .step-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .step-num { font-size: 17px; font-weight: 700; }
+    .stepper.on .step-num { color: var(--vomit); }
+
+    /* 備註 */
+    .note-input {
+      display: block;
+      width: 100%;
+      min-height: 80px;
+      resize: vertical;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 16px;   /* ≥16px：iPhone 聚焦時不會自動放大 */
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .note-input:focus { border-color: var(--accent-strong); background: var(--white); }
 
     .dose-btn {
       display: flex;
@@ -232,7 +376,7 @@
     .dose-btn.on.pm { border-color: var(--pm); background: var(--pm-soft); }
 
     .sym-act {
-      min-height: 48px;
+      min-height: 58px;
       border: 1.5px solid var(--border);
       border-radius: 12px;
       background: var(--bg);
@@ -249,6 +393,8 @@
     .sym-act.on.pant  { background: var(--pant);  border-color: var(--pant); }
 
     .dose-btn:focus-visible, .sym-act:focus-visible, .cell:focus-visible,
+    .inj-now:focus-visible, .inj-edit:focus-visible, .br-btn:focus-visible, .step-btn:focus-visible,
+    .add-btn:focus-visible, .del-btn:focus-visible, .seg button:focus-visible, .tap-pad:focus-visible,
     .today-link:focus-visible, .toast button:focus-visible {
       outline: 2px solid var(--accent-strong);
       outline-offset: 2px;
@@ -289,7 +435,7 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      min-height: 96px;
+      min-height: 110px;
       cursor: pointer;
       transition: border-color 0.15s;
     }
@@ -318,7 +464,8 @@
       min-height: 40px;
     }
     .cell.is-future .cats,
-    .cell.is-future .syms { display: none; }
+    .cell.is-future .syms,
+    .cell.is-future .extras { display: none; }
 
     .day-num {
       font-size: 11px;
@@ -387,9 +534,20 @@
     .sym-vomit { background: var(--vomit); border-color: var(--vomit); color: #FFFFFF; }
     .sym-pant  { background: var(--pant);  border-color: var(--pant);  color: #FFFFFF; }
 
+    /* 格子最下排：打了幾針、有沒有備註 */
+    .extras {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 13px;
+    }
+    .inj-tag { font-size: 9.5px; font-weight: 800; color: var(--inj); line-height: 1; white-space: nowrap; }
+    .note-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-strong); flex-shrink: 0; }
+
     @media (max-width: 360px) {
       .cat-icon { width: 20px; height: 20px; }
-      .cell { min-height: 84px; gap: 1px; }
+      .cell { min-height: 98px; gap: 1px; }
       .sym-dot { width: 16px; height: 16px; font-size: 6.5px; }
     }
 
@@ -417,6 +575,8 @@
       font-size: 7.5px;
       display: inline-flex;
     }
+    .legend-item .note-dot { width: 8px; height: 8px; }
+    .legend-item .inj-tag { font-size: 11px; }
     .legend-missed {
       width: 14px; height: 14px;
       border-radius: 4px;
@@ -632,6 +792,82 @@
       display: flex;
       gap: 10px;
     }
+
+    .sheet-hint { margin: -10px 0 14px; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+    .inline-field { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .inline-field .field-input { margin-bottom: 0; flex: 1; min-width: 0; }
+    .unit { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .field-err { margin: -10px 0 14px; font-size: 12px; color: var(--err); min-height: 1em; }
+    .field-err:empty { display: none; }
+
+    /* 數呼吸 */
+    .seg { display: flex; gap: 8px; margin-bottom: 12px; }
+    .seg button {
+      flex: 1;
+      min-height: 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg button.on { border-color: var(--accent-strong); color: var(--accent-strong); background: var(--white); }
+    .tap-pad {
+      width: 100%;
+      min-height: 160px;
+      border: 2px dashed var(--accent);
+      border-radius: 18px;
+      background: var(--today-bg);
+      color: var(--text);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s;
+    }
+    .tap-pad:active { transform: scale(0.985); }
+    .tap-pad.running { border-style: solid; border-color: var(--accent-strong); }
+    .tap-pad.done { border-style: solid; border-color: var(--ok); background: var(--bg); }
+    .tap-count { font-size: 44px; font-weight: 800; line-height: 1; }
+    .tap-msg { font-size: 13px; color: var(--muted); line-height: 1.5; text-align: center; white-space: pre-line; }
+    .pad-row { display: flex; justify-content: flex-end; margin: 2px 0 6px; min-height: 44px; }
+    .pad-row .link-btn { visibility: hidden; }
+    .pad-row .link-btn.show { visibility: visible; }
+    .link-btn.danger { color: var(--err); }
+
+    /* 打針時間清單 */
+    .inj-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .inj-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 4px 3px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    .inj-row span { font-size: 16px; font-weight: 700; color: var(--inj); }
+    .del-btn {
+      min-height: 42px;
+      padding: 0 12px;
+      background: none;
+      border: none;
+      color: var(--err);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .btn-cancel {
       flex: 1;
       background: var(--border);
@@ -792,7 +1028,11 @@
     <div class="header-sub" id="headerSub" role="status"></div>
   </div>
 
-  <div class="today" id="today"></div>
+  <div class="today" id="today">
+    <div class="today-head"><span class="today-title">今天</span><span class="today-date" id="todayDate"></span></div>
+    <div id="todayMain"></div>
+    <div id="todayNote"></div>
+  </div>
 
   <div class="month-nav">
     <button class="nav-btn" onclick="changeMonth(-1)" aria-label="上個月">‹</button>
@@ -835,9 +1075,57 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dayTitle" tabindex="-1">
     <div class="handle"></div>
     <h2 id="dayTitle"></h2>
-    <div id="dayBody"></div>
+    <div id="dayMain"></div>
+    <div id="dayNote"></div>
     <div class="sheet-actions" style="margin-top:18px">
       <button class="btn-save" onclick="closeDay()">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 數呼吸 -->
+<div class="overlay" id="brOverlay" onclick="brBg(event)">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="brTitle" tabindex="-1">
+    <div class="handle"></div>
+    <h2 id="brTitle">呼吸次數</h2>
+    <div class="sheet-hint">趁咪咪睡著或安靜躺著時數。胸口一起一伏算一次。</div>
+    <div class="seg" role="group" aria-label="要數多久">
+      <button id="brSeg30" onclick="brSetDur(30)">數 30 秒</button>
+      <button id="brSeg60" onclick="brSetDur(60)">數 60 秒</button>
+    </div>
+    <button class="tap-pad" id="brPad" onclick="brTap()">
+      <span class="tap-count" id="brCount">0</span>
+      <span class="tap-msg" id="brMsg"></span>
+    </button>
+    <div class="pad-row"><button class="link-btn" id="brResetBtn" onclick="brReset()">重新數</button></div>
+    <label class="field-label" for="brInput">每分鐘呼吸次數</label>
+    <div class="inline-field">
+      <input class="field-input" type="number" id="brInput" inputmode="numeric" min="1" max="200" placeholder="數完自動填入，也可直接輸入">
+      <span class="unit">次/分</span>
+    </div>
+    <div class="field-err" id="brErr" role="alert"></div>
+    <div class="sheet-actions">
+      <button class="btn-cancel" onclick="closeBreath()">取消</button>
+      <button class="btn-save" onclick="saveBreath()">儲存</button>
+    </div>
+    <div style="text-align:center;margin-top:6px"><button class="link-btn danger" id="brClear" onclick="clearBreath()">刪除這筆呼吸紀錄</button></div>
+  </div>
+</div>
+
+<!-- 打針時間：補記／刪除 -->
+<div class="overlay" id="injOverlay" onclick="injBg(event)">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="injTitle" tabindex="-1">
+    <div class="handle"></div>
+    <h2 id="injTitle">打針紀錄</h2>
+    <div class="inj-list" id="injList"></div>
+    <label class="field-label" for="injInput">補記一次打針時間</label>
+    <div class="inline-field">
+      <input class="field-input" type="time" id="injInput">
+      <button class="add-btn" onclick="injAdd()">加入</button>
+    </div>
+    <div class="field-err" id="injErr" role="alert"></div>
+    <div class="sheet-actions">
+      <button class="btn-save" onclick="closeInj()">完成</button>
     </div>
   </div>
 </div>
@@ -876,6 +1164,17 @@
         <li>執行身分：<b>我</b>，存取權：<b>所有人</b>，按「<b>部署</b>」並授權</li>
         <li>複製產生的「<b>網頁應用程式網址</b>」貼到上方欄位</li>
         <li>把這個同步網址傳給家人，他們貼在上方欄位就能共用</li>
+      </ol>
+    </details>
+
+    <details class="steps">
+      <summary>已經在用同步？更新試算表程式（要做一次，打針／呼吸／備註才會同步）</summary>
+      <ol>
+        <li>在電腦上打開當初那份 <b>Google 試算表</b> →「<b>擴充功能</b>」→「<b>Apps Script</b>」</li>
+        <li>按這裡 <button class="link-btn" style="min-height:32px" id="copyGsBtn" onclick="copyScript()">複製新版程式碼</button>，回到編輯器全選刪掉舊的、貼上，按儲存</li>
+        <li>點「<b>部署</b>」→「<b>管理部署作業</b>」→ 右上角鉛筆「<b>編輯</b>」</li>
+        <li>「版本」選「<b>新版本</b>」→ 按「<b>部署</b>」</li>
+        <li>網址不會變，家人不用重貼。回到這裡按 <b>↻</b> 就好</li>
       </ol>
     </details>
 
@@ -924,14 +1223,20 @@ function hashString(str) {   // cyrb53
 var MY_FP = hashString(pageParts(document, document.currentScript));
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-var PERIOD_LABEL = { am: '早上餵藥', pm: '晚上餵藥', vomit: '嘔吐', pant: '喘氣' };
+var PERIOD_LABEL = { am: '早上餵藥', pm: '晚上餵藥', vomit: '嘔吐', pant: '喘氣', inj: '打針', brAm: '早上呼吸', brPm: '晚上呼吸', note: '備註' };
+var FIELDS       = ['am', 'pm', 'vomit', 'pant', 'inj', 'brAm', 'brPm', 'note'];
+var INJ_HOURS    = 8;     // 每幾小時打一針
+var NOTE_MAX     = 300;   // 備註字數上限（經網址送出，太長會被擋）
 var WEEKDAYS     = ['日','一','二','三','四','五','六'];
 var NO_SYNC      = '尚未設定同步（紀錄只在這支手機）';
+var OUTDATED_MSG = '試算表的程式要更新，打針／呼吸／嘔吐次數／備註才會同步（步驟在「設定」裡）';
 
 // ── State ─────────────────────────────────────────────────────────────────────
 var curYear, curMonth;
-var records   = {};   // { 'YYYY-MM-DD': { am, pm, vomit, pant } }
-var pending   = {};   // 還沒被 server 確認的本地修改：{ 'YYYY-MM-DD|period': bool }
+// { 'YYYY-MM-DD': { am, pm, pant: bool, vomit: 次數, inj: ['08:00',…], brAm, brPm: 次/分或 null, note: 字串 } }
+var records   = {};
+var pending   = {};   // 還沒被 server 確認的本地修改：{ 'YYYY-MM-DD|欄位': 值 }
+var serverOutdated = false;   // 試算表還是舊版程式（不認得新欄位）
 var scriptUrl = '';
 var catName   = '小貓咪';
 var openDayKey = null;
@@ -986,6 +1291,58 @@ function tabbyAvatar(happy) {
 // ── Utilities ─────────────────────────────────────────────────────────────────
 function pad(n) { return String(n).padStart(2,'0'); }
 
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+// ── 資料格式：所有來源（手機存檔、試算表、舊版資料）都先整理成同一種樣子 ──────
+function emptyRec() {
+  return { am: false, pm: false, vomit: 0, pant: false, inj: [], brAm: null, brPm: null, note: '' };
+}
+function toCount(v) {            // 嘔吐次數；舊資料的 true 算 1 次
+  if (v === true) return 1;
+  var n = parseInt(v, 10);
+  return n > 0 ? Math.min(n, 99) : 0;
+}
+function toRate(v) {             // 呼吸次數；沒填是 null
+  var n = parseInt(v, 10);
+  return n > 0 && n <= 300 ? n : null;
+}
+function toTimes(v) {            // 打針時間，排序、去重複
+  var a = Array.isArray(v) ? v : String(v == null ? '' : v).split(',');
+  var out = [];
+  for (var i = 0; i < a.length; i++) {
+    var t = String(a[i]).trim();
+    if (/^\d{2}:\d{2}$/.test(t) && out.indexOf(t) < 0) out.push(t);
+  }
+  return out.sort();
+}
+function normRec(r) {
+  r = r || {};
+  return {
+    am: !!r.am, pm: !!r.pm, pant: !!r.pant,
+    vomit: toCount(r.vomit),
+    inj: toTimes(r.inj),
+    brAm: toRate(r.brAm), brPm: toRate(r.brPm),
+    note: typeof r.note === 'string' ? r.note.slice(0, NOTE_MAX) : ''
+  };
+}
+function normField(field, v) { var o = {}; o[field] = v; return normRec(o)[field]; }
+function isBlank(v) { return !v || (Array.isArray(v) && v.length === 0); }
+
+function getRec(key) { return records[key] || emptyRec(); }
+
+function nowHM() { var t = new Date(); return pad(t.getHours()) + ':' + pad(t.getMinutes()); }
+
+// 分鐘數 → 「3 小時 12 分」
+function durLabel(min) {
+  var h = Math.floor(min / 60), m = min % 60;
+  if (!h) return m + ' 分鐘';
+  return h + ' 小時' + (m ? ' ' + m + ' 分' : '');
+}
+
 function toKey(y, m, d) {
   return y + '-' + pad(m+1) + '-' + pad(d);
 }
@@ -1029,18 +1386,20 @@ function render() {
 
   for (var d = 1; d <= days; d++) {
     var key  = toKey(curYear, curMonth, d);
-    var rec     = records[key] || {};
-    var amOk    = !!rec.am;
-    var pmOk    = !!rec.pm;
-    var vomitOk = !!rec.vomit;
-    var pantOk  = !!rec.pant;
+    var rec     = getRec(key);
+    var amOk    = rec.am;
+    var pmOk    = rec.pm;
+    var vomitN  = rec.vomit;
+    var pantOk  = rec.pant;
+    var injN    = rec.inj.length;
     var cls  = 'cell';
     if (key === today) cls += ' is-today';
     if (key > today)   cls += ' is-future';
     if (key < today && firstRec && key >= firstRec && !(amOk && pmOk)) cls += ' is-missed';
 
     var label = dateLabel(key) + '，早上' + (amOk ? '已餵' : '沒有記錄') + '，晚上' + (pmOk ? '已餵' : '沒有記錄') +
-                (vomitOk ? '，有嘔吐' : '') + (pantOk ? '，有喘氣' : '');
+                (injN ? '，打針 ' + injN + ' 次' : '') + (vomitN ? '，嘔吐 ' + vomitN + ' 次' : '') +
+                (pantOk ? '，有喘氣' : '') + (rec.note ? '，有備註' : '');
 
     html += '<div class="' + cls + '" role="button" tabindex="0" data-key="' + key + '" aria-label="' + label + '"' +
             ' onclick="openDay(\'' + key + '\')" onkeydown="cellKey(event,\'' + key + '\')">';
@@ -1050,9 +1409,11 @@ function render() {
     html += '<span class="cat-mark">' + catSVG('pm', pmOk) + '</span>';
     html += '</div>';
     html += '<div class="syms">';
-    html += '<div class="sym-dot' + (vomitOk ? ' sym-vomit' : '') + '">吐</div>';
+    html += '<div class="sym-dot' + (vomitN ? ' sym-vomit' : '') + '">吐' + (vomitN > 1 ? vomitN : '') + '</div>';
     html += '<div class="sym-dot' + (pantOk ? ' sym-pant' : '') + '">喘</div>';
     html += '</div>';
+    html += '<div class="extras">' + (injN ? '<span class="inj-tag">針' + injN + '</span>' : '') +
+            (rec.note ? '<span class="note-dot"></span>' : '') + '</div>';
     html += '</div>';
   }
 
@@ -1070,44 +1431,171 @@ function render() {
     '<div class="legend-item">' + catSVG('am', false) + '<span>未餵</span></div>' +
     '<div class="legend-item"><div class="sym-dot sym-vomit legend-dot">吐</div><span>嘔吐</span></div>' +
     '<div class="legend-item"><div class="sym-dot sym-pant legend-dot">喘</div><span>喘氣</span></div>' +
+    '<div class="legend-item"><span class="inj-tag">針3</span><span>打針次數</span></div>' +
+    '<div class="legend-item"><span class="note-dot"></span><span>有備註</span></div>' +
     '<div class="legend-item"><span class="legend-missed"></span><span>漏記</span></div>';
 }
 
 // 「今天」卡片與「某一天」面板共用同一組控制按鈕
-function dayControls(key) {
-  var rec  = records[key] || {};
-  var past = key < nowKey();
-  var none = past ? '沒有記錄' : '還沒餵';
+// where：'today' 或 'day'，用來讓兩邊的元素 id 不重複
+function dayControls(key, where) {
+  var rec     = getRec(key);
+  var isToday = key === nowKey();
+  var past    = key < nowKey();
+  var none    = past ? '沒有記錄' : '還沒餵';
+  var q       = '\'' + key + '\'';
 
   function dose(period, label) {
-    var on = !!rec[period];
+    var on = rec[period];
     return '<button class="dose-btn ' + period + (on ? ' on' : '') + '" aria-pressed="' + on + '"' +
-           ' onclick="toggle(\'' + key + '\',\'' + period + '\')">' +
+           ' onclick="toggle(' + q + ',\'' + period + '\')">' +
            catSVG(period, on) +
            '<span class="dose-label">' + label + '</span>' +
            '<span class="dose-state">' + (on ? '已餵 ✓' : none) + '</span></button>';
   }
-  function sym(period, label) {
-    var on = !!rec[period];
-    return '<button class="sym-act ' + period + (on ? ' on' : '') + '" aria-pressed="' + on + '"' +
-           ' onclick="toggle(\'' + key + '\',\'' + period + '\')">' + (on ? '✓ 有' + label : label) + '</button>';
+  function breath(field, label) {
+    var v = rec[field];
+    return '<button class="br-btn' + (v ? '' : ' none') + '" aria-label="' + label + '呼吸，' + (v ? v + ' 次每分鐘' : '還沒數') + '"' +
+           ' onclick="openBreath(' + q + ',\'' + field + '\')">' +
+           '<span class="br-label">' + label + '</span>' +
+           '<span class="br-val">' + (v ? v + '<small>次/分</small>' : past ? '補記' : '點這裡數') + '</span></button>';
   }
 
-  return '<div class="doses">' + dose('am', '早上') + dose('pm', '晚上') + '</div>' +
-         '<div class="symacts">' + sym('vomit', '嘔吐') + sym('pant', '喘氣') + '</div>';
+  var times = rec.inj.length
+    ? rec.inj.map(function(t) { return '<span class="inj-time">' + t + '</span>'; }).join('')
+    : '<span class="inj-empty">' + (isToday ? '今天還沒有打針紀錄' : '這天沒有打針紀錄') + '</span>';
+
+  var vc = rec.vomit;
+
+  return '<div class="sec"><div class="sec-head"><span class="sec-title">吃藥</span></div>' +
+           '<div class="doses">' + dose('am', '早上') + dose('pm', '晚上') + '</div></div>' +
+
+         '<div class="sec"><div class="sec-head"><span class="sec-title">打針</span>' +
+           '<span class="sec-sub">每 ' + INJ_HOURS + ' 小時一次' + (rec.inj.length ? '・這天打了 ' + rec.inj.length + ' 次' : '') + '</span></div>' +
+           '<div class="inj-box">' +
+             (isToday ? '<div class="inj-next" id="injNext-' + where + '"></div>' : '') +
+             '<div class="inj-times">' + times + '</div>' +
+             '<div class="inj-actions">' +
+               (isToday ? '<button class="inj-now" onclick="injNow()">打好了，記下現在時間</button>' : '') +
+               '<button class="inj-edit" onclick="openInj(' + q + ')">補記／修改</button>' +
+             '</div>' +
+           '</div></div>' +
+
+         '<div class="sec"><div class="sec-head"><span class="sec-title">呼吸</span><span class="sec-sub">每分鐘幾次</span></div>' +
+           '<div class="breaths">' + breath('brAm', '早上') + breath('brPm', '晚上') + '</div></div>' +
+
+         '<div class="sec"><div class="sec-head"><span class="sec-title">症狀</span></div>' +
+           '<div class="symacts">' +
+             '<div class="stepper' + (vc ? ' on' : '') + '">' +
+               '<button class="step-btn" aria-label="嘔吐少記一次" onclick="vomitStep(' + q + ',-1)"' + (vc ? '' : ' disabled') + '>−</button>' +
+               '<div class="step-mid"><span class="step-label">嘔吐</span><span class="step-num">' + vc + ' 次</span></div>' +
+               '<button class="step-btn" aria-label="嘔吐多記一次" onclick="vomitStep(' + q + ',1)">+</button>' +
+             '</div>' +
+             '<button class="sym-act pant' + (rec.pant ? ' on' : '') + '" aria-pressed="' + rec.pant + '"' +
+               ' onclick="toggle(' + q + ',\'pant\')">' + (rec.pant ? '✓ 有喘氣' : '喘氣') + '</button>' +
+           '</div></div>';
+}
+
+// 備註放在自己的區塊：正在打字時，同步或其他操作重畫畫面都不會把它洗掉
+function renderNote(boxId, key, where) {
+  var box = document.getElementById(boxId);
+  var ta  = box.querySelector('textarea');
+  if (ta && document.activeElement === ta && ta.dataset.key === key) return;
+  var rec = getRec(key);
+  box.innerHTML =
+    '<div class="sec"><div class="sec-head"><label class="sec-title" for="note-' + where + '">備註</label>' +
+    '<span class="sec-sub">' + (key === nowKey() ? '今天' : '這天') + '的特殊症狀</span>' +
+    '<span class="note-state" id="noteState-' + where + '"></span></div>' +
+    '<textarea class="note-input" id="note-' + where + '" data-key="' + key + '" data-where="' + where + '" maxlength="' + NOTE_MAX + '" rows="3"' +
+    ' placeholder="例：下午比較沒精神、食慾差、躲起來、牙齦偏白…"' +
+    ' oninput="noteInput(this)" onblur="noteFlush(this)">' + esc(rec.note) + '</textarea></div>';
+}
+
+var noteTimer = null;
+function noteInput(el) {
+  clearTimeout(noteTimer);
+  document.getElementById('noteState-' + el.dataset.where).textContent = '輸入中…';
+  noteTimer = setTimeout(function() { noteSave(el); }, 1200);
+}
+function noteFlush(el) {
+  clearTimeout(noteTimer);
+  noteSave(el);
+}
+function noteSave(el) {
+  var key = el.dataset.key;
+  var v   = el.value.slice(0, NOTE_MAX);
+  var st  = document.getElementById('noteState-' + el.dataset.where);
+  if (v !== getRec(key).note) setField(key, 'note', v, { lazy: true });
+  if (st) st.textContent = '已儲存 ✓';
+}
+
+// ── 打針倒數 ──────────────────────────────────────────────────────────────────
+// 從最近 3 天找「最後一針」，+8 小時就是下一針
+function lastInjection() {
+  var t = new Date();
+  for (var back = 0; back < 3; back++) {
+    var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - back);
+    var times = getRec(toKey(d.getFullYear(), d.getMonth(), d.getDate())).inj;
+    if (times.length) {
+      var hm = times[times.length - 1].split(':');
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hm[0], +hm[1]);
+    }
+  }
+  return null;
+}
+
+function nextInjInfo() {
+  var last = lastInjection();
+  if (!last) return { html: '打完針按下面的按鈕，就會幫你算下一針', late: false };
+  var due   = new Date(last.getTime() + INJ_HOURS * 3600 * 1000);
+  var now   = new Date();
+  var dueK  = toKey(due.getFullYear(), due.getMonth(), due.getDate());
+  var today = nowKey();
+  var when  = (dueK > today ? '明天 ' : dueK < today ? '昨天 ' : '') + pad(due.getHours()) + ':' + pad(due.getMinutes());
+  var diff  = Math.ceil((due - now) / 60000);
+  if (diff > 0) return { html: '下一針 <b>' + when + '</b> <small>・還有 ' + durLabel(diff) + '</small>', late: false };
+  return { html: '該打針了 <small>・原定 ' + when + '，已過 ' + durLabel(-diff) + '</small>', late: true };
+}
+
+function updateNextInj() {
+  var info = nextInjInfo();
+  ['injNext-today', 'injNext-day'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = info.html;
+    el.classList.toggle('late', info.late);
+  });
+}
+
+function injNow() {
+  var key = nowKey(), t = nowHM(), times = getRec(key).inj;
+  if (times.indexOf(t) >= 0) { showToast(t + ' 已經記過了'); return; }
+  var next = new Date(Date.now() + INJ_HOURS * 3600 * 1000);
+  setField(key, 'inj', toTimes(times.concat(t)), {
+    toast: '已記錄 ' + t + ' 打針・下一針 ' + pad(next.getHours()) + ':' + pad(next.getMinutes())
+  });
+}
+
+function vomitStep(key, d) {
+  var n = Math.max(0, Math.min(99, getRec(key).vomit + d));
+  if (n === getRec(key).vomit) return;
+  var when = key === nowKey() ? '' : dateLabel(key).split('（')[0] + ' ';
+  setField(key, 'vomit', n, { toast: when + '嘔吐 ' + n + ' 次' });
 }
 
 function renderToday() {
   var key = nowKey();
-  document.getElementById('today').innerHTML =
-    '<div class="today-head"><span class="today-title">今天</span>' +
-    '<span class="today-date">' + dateLabel(key) + '</span></div>' + dayControls(key);
+  document.getElementById('todayDate').textContent = dateLabel(key);
+  document.getElementById('todayMain').innerHTML = dayControls(key, 'today');
+  renderNote('todayNote', key, 'today');
+  updateNextInj();
 
   // 標題：今日進度 + 頭像表情（兩餐都餵完 → 眼睛瞇起來）
-  var rec = records[key] || {};
+  var rec = getRec(key);
   var n   = (rec.am ? 1 : 0) + (rec.pm ? 1 : 0);
   document.getElementById('headerSub').textContent =
-    n === 2 ? '今天都餵好了 ✓' : n === 1 ? '今天已餵 1 / 2' : '今天還沒餵藥';
+    (n === 2 ? '今天都餵好了 ✓' : n === 1 ? '今天已餵 1 / 2' : '今天還沒餵藥') +
+    (rec.inj.length ? '・已打 ' + rec.inj.length + ' 針' : '');
   document.getElementById('avatar').innerHTML = tabbyAvatar(n === 2);
 }
 
@@ -1115,6 +1603,7 @@ function renderAll() {
   render();
   renderToday();
   if (openDayKey) renderDay();
+  if (injKey) renderInjList();
 }
 
 function changeMonth(dir) {
@@ -1156,7 +1645,9 @@ function openDay(key) {
 
 function renderDay() {
   document.getElementById('dayTitle').textContent = dateLabel(openDayKey);
-  document.getElementById('dayBody').innerHTML = dayControls(openDayKey);
+  document.getElementById('dayMain').innerHTML = dayControls(openDayKey, 'day');
+  renderNote('dayNote', openDayKey, 'day');
+  updateNextInj();
 }
 
 function closeDay() {
@@ -1202,25 +1693,32 @@ function undoLast() {
 }
 
 // ── Toggle ────────────────────────────────────────────────────────────────────
-function toggle(key, period, silent) {
-  if (!records[key]) records[key] = { am: false, pm: false, vomit: false, pant: false };
-  var value = !records[key][period];
-  records[key][period] = value;
-  saveLocal();
-  renderAll();
+function toggle(key, period) {
+  var value = !getRec(key)[period];
+  var when  = key === nowKey() ? '' : dateLabel(key).split('（')[0] + ' ';
+  setField(key, period, value, { toast: (value ? '已記錄　' : '已取消　') + when + PERIOD_LABEL[period] });
+}
 
-  if (!silent) {
-    var when = key === nowKey() ? '' : dateLabel(key).split('（')[0] + ' ';
-    showToast((value ? '已記錄　' : '已取消　') + when + PERIOD_LABEL[period], function() {
-      toggle(key, period, true);
-    });
-  }
+// 所有修改都走這裡：存手機 → 重畫 → 送到試算表
+// opts.toast：提示文字（附「復原」）；opts.lazy：稍後才重畫（打字中的備註用，避免吃掉下一次點擊）
+var lazyTimer = null;
+function setField(key, field, value, opts) {
+  opts = opts || {};
+  if (!records[key]) records[key] = emptyRec();
+  var old = records[key][field];
+  records[key][field] = value;
+  saveLocal();
+
+  if (opts.lazy) { clearTimeout(lazyTimer); lazyTimer = setTimeout(renderAll, 400); }
+  else renderAll();
+
+  if (opts.toast) showToast(opts.toast, function() { setField(key, field, old); });
 
   if (scriptUrl) {
     // 先記成「待確認」，推送成功才清掉；中途同步或離線都不會讓這筆消失
-    pending[key + '|' + period] = value;
+    pending[key + '|' + field] = value;
     savePending();
-    pushToggle(key, period, value);
+    pushToggle(key, field, value);
   }
 }
 
@@ -1282,15 +1780,32 @@ var pushQueue  = Promise.resolve();  // 寫入依點擊順序一筆一筆送，�
 var syncing    = false;
 var syncAgain  = false;
 
-function setUrl(key, period, value) {
-  return scriptUrl + '?action=set&date=' + key + '&period=' + period + '&value=' + (value ? '1' : '0');
+// 嘔吐改記「次數」後換一個欄位名稱送出：舊版試算表程式不認得就會回報錯誤，
+// 而不是把「3 次」當成「沒有」寫進去
+var WIRE_NAME = { vomit: 'vomitN' };
+
+function wireValue(field, v) {
+  if (field === 'am' || field === 'pm' || field === 'pant') return v ? '1' : '0';
+  if (field === 'inj') return v.join(',');
+  if (field === 'brAm' || field === 'brPm') return v == null ? '' : String(v);
+  return String(v);
+}
+
+function setUrl(key, field, value) {
+  return scriptUrl + '?action=set&date=' + key + '&period=' + (WIRE_NAME[field] || field) +
+         '&value=' + encodeURIComponent(wireValue(field, value));
+}
+
+// 試算表回覆「不認得這個欄位」＝程式還是舊版
+function checkReply(res) {
+  if (res && res.error && /Unknown period/.test(res.error)) serverOutdated = true;
 }
 
 // 把還沒被 server 確認的本地修改，蓋回剛從 server 拿到的資料上
 function applyPending() {
   for (var pk in pending) {
     var parts = pk.split('|');
-    if (!records[parts[0]]) records[parts[0]] = { am: false, pm: false, vomit: false, pant: false };
+    if (!records[parts[0]]) records[parts[0]] = emptyRec();
     records[parts[0]][parts[1]] = pending[pk];
   }
 }
@@ -1302,6 +1817,7 @@ async function flushPending() {
     var pk = keys[i], v = pending[pk], parts = pk.split('|');
     try {
       var res = await jsonpFetch(setUrl(parts[0], parts[1], v));
+      checkReply(res);
       if (res && res.ok && pending[pk] === v) delete pending[pk];
     } catch(e) { break; }
   }
@@ -1321,6 +1837,7 @@ async function syncAll() {
   syncing = true;
   spinning(true);
   setStatus('同步中…', 'busy');
+  serverOutdated = false;
   try {
     await flushPending();
     var serverData = await jsonpFetch(scriptUrl + '?action=getAll');
@@ -1335,11 +1852,10 @@ async function syncAll() {
       setStatus('上傳本地資料…', 'busy');
       for (var i = 0; i < localKeys.length; i++) {
         var k = localKeys[i];
-        var rec = records[k];
-        if (rec.am)    await pushOne(k, 'am', true);
-        if (rec.pm)    await pushOne(k, 'pm', true);
-        if (rec.vomit) await pushOne(k, 'vomit', true);
-        if (rec.pant)  await pushOne(k, 'pant', true);
+        for (var f = 0; f < FIELDS.length; f++) {
+          var val = records[k][FIELDS[f]];
+          if (!isBlank(val)) await pushOne(k, FIELDS[f], val);
+        }
       }
       serverData = await jsonpFetch(scriptUrl + '?action=getAll');
       if (!serverData || typeof serverData !== 'object' || serverData.error) {
@@ -1349,21 +1865,14 @@ async function syncAll() {
 
     // 以 server 為準，再把尚未確認的本地修改蓋回去
     records = {};
-    for (var key in serverData) {
-      records[key] = {
-        am:    !!serverData[key].am,
-        pm:    !!serverData[key].pm,
-        vomit: !!serverData[key].vomit,
-        pant:  !!serverData[key].pant
-      };
-    }
+    for (var key in serverData) records[key] = normRec(serverData[key]);
     applyPending();
     saveLocal();
     renderAll();
 
     var left = Object.keys(pending).length;
     if (left > 0) {
-      setStatus(left + ' 筆紀錄尚未上傳，稍後自動重試', 'err');
+      setStatus(serverOutdated ? OUTDATED_MSG : left + ' 筆紀錄尚未上傳，稍後自動重試', 'err');
     } else {
       var t = new Date();
       setStatus('已同步  ' + pad(t.getHours()) + ':' + pad(t.getMinutes()), 'ok');
@@ -1395,6 +1904,7 @@ async function doPush(key, period, value) {
     try {
       var res = await jsonpFetch(setUrl(key, period, value));
       if (res && res.ok) { success = true; break; }
+      if (res && res.error) { checkReply(res); break; }   // 試算表明確拒絕：重試也沒用
     } catch(e) {}
     if (i < 2) await new Promise(function(r){ setTimeout(r, 1500); });
   }
@@ -1407,11 +1917,191 @@ async function doPush(key, period, value) {
   } else {
     // 寫入失敗：保留畫面上的狀態與待確認紀錄，連線恢復後自動補上傳
     if (pushCount === 0) {
-      setStatus(navigator.onLine
+      setStatus(serverOutdated ? OUTDATED_MSG : navigator.onLine
         ? '寫入失敗，紀錄已存在手機，稍後自動重試'
         : '沒有網路。紀錄已存在手機，連線後會自動補上傳', 'err');
     }
   }
+}
+
+// ── 數呼吸 ────────────────────────────────────────────────────────────────────
+// 第一下開始計時；時間到自動換算成「每分鐘幾次」並填入欄位，確認後再儲存
+var br = { key: null, field: null, dur: 30, count: 0, start: 0, timer: null, done: false, opener: null };
+
+function openBreath(key, field) {
+  br.opener = document.activeElement;
+  br.key = key; br.field = field;
+  var v = getRec(key)[field];
+  document.getElementById('brTitle').textContent =
+    (field === 'brAm' ? '早上' : '晚上') + '呼吸次數・' + dateLabel(key).split('（')[0];
+  document.getElementById('brInput').value = v || '';
+  document.getElementById('brErr').textContent = '';
+  document.getElementById('brClear').style.display = v ? '' : 'none';
+  brSetDur(br.dur);
+  showSheet('brOverlay');
+}
+
+function brSetDur(sec) {
+  br.dur = sec;
+  document.getElementById('brSeg30').classList.toggle('on', sec === 30);
+  document.getElementById('brSeg60').classList.toggle('on', sec === 60);
+  document.getElementById('brSeg30').setAttribute('aria-pressed', sec === 30);
+  document.getElementById('brSeg60').setAttribute('aria-pressed', sec === 60);
+  brReset();
+}
+
+function brReset() {
+  clearInterval(br.timer);
+  br.timer = null; br.count = 0; br.start = 0; br.done = false;
+  var padEl = document.getElementById('brPad');
+  padEl.classList.remove('running', 'done');
+  document.getElementById('brCount').textContent = '0';
+  document.getElementById('brMsg').textContent = '每呼吸一次點這裡一下\n第一下開始計時 ' + br.dur + ' 秒';
+  document.getElementById('brResetBtn').classList.remove('show');
+}
+
+function brTap() {
+  if (br.done) brReset();
+  if (br.start && Date.now() - br.start >= br.dur * 1000) { brFinish(); return; }
+  if (!br.start) {
+    br.start = Date.now();
+    br.timer = setInterval(brTick, 200);
+    document.getElementById('brPad').classList.add('running');
+    document.getElementById('brResetBtn').classList.add('show');
+  }
+  br.count++;
+  if (navigator.vibrate) navigator.vibrate(8);
+  brTick();
+}
+
+function brTick() {
+  var left = br.dur - (Date.now() - br.start) / 1000;
+  if (left <= 0) { brFinish(); return; }
+  document.getElementById('brCount').textContent = br.count;
+  document.getElementById('brMsg').textContent = '還剩 ' + Math.ceil(left) + ' 秒';
+}
+
+function brFinish() {
+  clearInterval(br.timer);
+  br.timer = null; br.done = true;
+  var bpm = Math.round(br.count * 60 / br.dur);
+  var padEl = document.getElementById('brPad');
+  padEl.classList.remove('running');
+  padEl.classList.add('done');
+  document.getElementById('brCount').textContent = bpm;
+  document.getElementById('brMsg').textContent =
+    br.dur + ' 秒數到 ' + br.count + ' 下 ＝ 每分鐘 ' + bpm + ' 次\n要重數就再點一下';
+  document.getElementById('brInput').value = bpm || '';
+  document.getElementById('brResetBtn').classList.remove('show');
+  if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+}
+
+function saveBreath() {
+  var raw = document.getElementById('brInput').value.trim();
+  var v   = toRate(raw);
+  if (raw && (!v || v > 200 || String(v) !== String(parseInt(raw, 10)))) {
+    document.getElementById('brErr').textContent = '請填 1～200 之間的整數';
+    document.getElementById('brInput').focus();
+    return;
+  }
+  if (br.timer && !raw) {   // 還在數、也沒填數字 → 提醒，而不是直接存空的
+    document.getElementById('brErr').textContent = '還在計時中，數完會自動填入';
+    return;
+  }
+  var key = br.key, field = br.field;
+  closeBreath();
+  if (v === getRec(key)[field]) return;
+  setField(key, field, v, { toast: PERIOD_LABEL[field] + (v ? ' ' + v + ' 次/分' : ' 已刪除') });
+}
+
+function clearBreath() {
+  var key = br.key, field = br.field;
+  closeBreath();
+  setField(key, field, null, { toast: PERIOD_LABEL[field] + ' 已刪除' });
+}
+
+function closeBreath() {
+  if (!document.getElementById('brOverlay').classList.contains('open')) return;
+  clearInterval(br.timer); br.timer = null;
+  hideSheet('brOverlay');
+  if (br.opener && document.contains(br.opener)) br.opener.focus({ preventScroll: true });
+  br.opener = null;
+}
+
+function brBg(e) {
+  if (e.target === document.getElementById('brOverlay')) closeBreath();
+}
+
+// ── 打針時間：補記／刪除 ─────────────────────────────────────────────────────
+var injKey = null, injOpener = null;
+
+function openInj(key) {
+  injOpener = document.activeElement;
+  injKey = key;
+  document.getElementById('injTitle').textContent = '打針紀錄・' + dateLabel(key);
+  document.getElementById('injInput').value = key === nowKey() ? nowHM() : '';
+  document.getElementById('injErr').textContent = '';
+  renderInjList();
+  showSheet('injOverlay');
+}
+
+function renderInjList() {
+  var times = getRec(injKey).inj;
+  document.getElementById('injList').innerHTML = times.length
+    ? times.map(function(t) {
+        return '<div class="inj-row"><span>' + t + '</span>' +
+               '<button class="del-btn" aria-label="刪除 ' + t + ' 這一針" onclick="injDel(\'' + t + '\')">刪除</button></div>';
+      }).join('')
+    : '<div class="inj-empty">這天還沒有打針紀錄</div>';
+}
+
+function injAdd() {
+  var input = document.getElementById('injInput');
+  var t = input.value, times = getRec(injKey).inj;
+  var err = document.getElementById('injErr');
+  if (!/^\d{2}:\d{2}$/.test(t)) { err.textContent = '請先選時間'; input.focus(); return; }
+  if (times.indexOf(t) >= 0) { err.textContent = t + ' 已經有了'; return; }
+  err.textContent = '';
+  setField(injKey, 'inj', toTimes(times.concat(t)), { toast: '已補記 ' + t + ' 打針' });
+}
+
+function injDel(t) {
+  setField(injKey, 'inj', getRec(injKey).inj.filter(function(x) { return x !== t; }), { toast: '已刪除 ' + t + ' 這一針' });
+}
+
+function closeInj() {
+  if (!injKey) return;
+  injKey = null;
+  hideSheet('injOverlay');
+  if (injOpener && document.contains(injOpener)) injOpener.focus({ preventScroll: true });
+  injOpener = null;
+}
+
+function injBg(e) {
+  if (e.target === document.getElementById('injOverlay')) closeInj();
+}
+
+// ── 複製新版試算表程式（設定裡的更新步驟用） ─────────────────────────────────
+async function copyScript() {
+  var btn = document.getElementById('copyGsBtn');
+  var getText = fetch('apps-script.gs', { cache: 'no-store' }).then(function(r) {
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.text();
+  });
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      // Safari 只接受在點擊當下開始的複製，所以把「下載中的內容」直接交給剪貼簿
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/plain': getText.then(function(t) { return new Blob([t], { type: 'text/plain' }); })
+      })]);
+    } else {
+      await navigator.clipboard.writeText(await getText);
+    }
+    btn.textContent = '已複製 ✓';
+  } catch (e) {
+    btn.textContent = '複製失敗：請到 GitHub 專案開 apps-script.gs';
+  }
+  setTimeout(function() { btn.textContent = '複製新版程式碼'; }, 4000);
 }
 
 // ── Setup sheet ───────────────────────────────────────────────────────────────
@@ -1546,6 +2236,13 @@ async function manualCheck() {
   }
   records = loadObject('catMedRec');
   pending = loadObject('catMedPending');
+  // 舊版存的資料（嘔吐是 true/false、沒有新欄位）整理成新格式
+  for (var k in records) records[k] = normRec(records[k]);
+  for (var pk in pending) {
+    var field = pk.split('|')[1];
+    if (FIELDS.indexOf(field) < 0) { delete pending[pk]; continue; }
+    pending[pk] = normField(field, pending[pk]);
+  }
   try {
     catName   = localStorage.getItem('catMedName') || '小貓咪';
     scriptUrl = localStorage.getItem('catMedUrl')  || '';
@@ -1561,7 +2258,13 @@ async function manualCheck() {
 
   // 切回 app、或網路恢復時自動同步（同時會補上傳先前沒送成功的紀錄）
   document.addEventListener('visibilitychange', function() {
-    if (document.visibilityState !== 'visible') return;
+    if (document.visibilityState !== 'visible') {
+      // 切走前，把還在打的備註存起來
+      var a = document.activeElement;
+      if (a && a.classList && a.classList.contains('note-input')) noteFlush(a);
+      return;
+    }
+    updateNextInj();
     if (scriptUrl) syncAll();
     checkForUpdate();
   });
@@ -1572,17 +2275,21 @@ async function manualCheck() {
   setInterval(function() { if (document.visibilityState === 'visible') checkForUpdate(); }, 30 * 60 * 1000);
 
   // Esc 關閉面板
+  // Esc 一次關最上面那一層
   document.addEventListener('keydown', function(e) {
     if (e.key !== 'Escape') return;
+    if (injKey) { closeInj(); return; }
+    if (document.getElementById('brOverlay').classList.contains('open')) { closeBreath(); return; }
     closeDay();
     closeSetup();
   });
 
-  // 跨日時（App 一直開著）自動更新「今天」
+  // 跨日時（App 一直開著）自動更新「今天」；打針倒數每 30 秒更新
   var shownDay = nowKey();
   setInterval(function() {
     if (nowKey() !== shownDay) { shownDay = nowKey(); renderAll(); }
-  }, 60000);
+    else updateNextInj();
+  }, 30000);
 })();
 </script>
 </body>
