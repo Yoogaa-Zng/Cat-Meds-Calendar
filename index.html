@@ -1744,8 +1744,27 @@ function spinning(on) {
   else    btn.classList.remove('spinning');
 }
 
-// JSONP 方式讀取資料，解決手機瀏覽器（尤其 iOS Safari）的 CORS 限制
+// 先用不帶 Google 登入 cookie 的 fetch：瀏覽器同時登入多個 Google 帳號時，
+// JSONP 會被導到 /macros/u/1/… 而被瀏覽器擋下（電腦版 Chrome 常見）。
+// fetch 失敗（舊瀏覽器或 CORS 問題）才退回 JSONP。
 function jsonpFetch(url) {
+  if (typeof fetch !== 'function') return jsonpLoad(url);
+  var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  var timer = setTimeout(function() { if (ctrl) ctrl.abort(); }, 15000);
+  return fetch(url, { credentials: 'omit', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function(data) { clearTimeout(timer); return data; },
+          function() {
+            clearTimeout(timer);
+            return jsonpLoad(url);
+          });
+}
+
+// JSONP 方式讀取資料，解決手機瀏覽器（尤其 iOS Safari）的 CORS 限制
+function jsonpLoad(url) {
   return new Promise(function(resolve, reject) {
     var cbName = '_catcb' + Date.now() + Math.floor(Math.random() * 9999);
     var script = document.createElement('script');
