@@ -1,6 +1,12 @@
 // ── 貓咪餵藥記錄 - Google Apps Script ──────────────────────────────────────
 // 貼到 Google Sheets 的 Apps Script 編輯器後，部署為「網頁應用程式」
 // 執行身分：我，存取權：所有人
+// 更新程式後：部署 → 管理部署作業 → 編輯 → 版本選「新版本」→ 部署（網址不變）
+
+// 欄位：A 日期｜B 早上吃藥｜C 晚上吃藥｜D 嘔吐次數｜E 喘氣｜F 打針時間｜G 早上呼吸｜H 晚上呼吸｜I 備註
+var HEADERS   = ['date', 'am', 'pm', 'vomit', 'pant', 'inj', 'brAm', 'brPm', 'note'];
+var COL       = { am: 2, pm: 3, vomit: 4, vomitN: 4, pant: 5, inj: 6, brAm: 7, brPm: 8, note: 9 };
+var TEXT_COLS = [6, 9];   // 打針時間與備註要存成純文字（不然 08:00 會被 Sheets 自動轉成時間）
 
 function doGet(e) {
   var action   = e.parameter.action;
@@ -14,7 +20,7 @@ function doGet(e) {
     else if (action === 'set') data = setRecordData(
       e.parameter.date,
       e.parameter.period,
-      e.parameter.value === '1'
+      e.parameter.value
     );
     else data = { error: 'Unknown action' };
   } catch (err) {
@@ -33,64 +39,99 @@ function doGet(e) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// 各欄位對應欄號
-function colForPeriod(period) {
-  if (period === 'am')    return 2;
-  if (period === 'pm')    return 3;
-  if (period === 'vomit') return 4;
-  if (period === 'pant')  return 5;
-  return -1;
+// 把網址送來的文字轉成要寫進試算表的值；格式不對就丟錯誤，不寫垃圾進去
+function parseValue(period, raw) {
+  raw = raw == null ? '' : String(raw);
+  if (period === 'am' || period === 'pm' || period === 'pant') return raw === '1';
+  if (period === 'vomit') return raw === '1' ? 1 : 0;   // 舊版 App：有／沒有
+  if (period === 'vomitN') {                            // 新版 App：次數
+    if (!/^\d{1,2}$/.test(raw)) throw new Error('Invalid vomit count: ' + raw);
+    return +raw;
+  }
+  if (period === 'inj') {
+    if (raw !== '' && !/^\d{2}:\d{2}(,\d{2}:\d{2})*$/.test(raw)) throw new Error('Invalid times: ' + raw);
+    return raw;
+  }
+  if (period === 'brAm' || period === 'brPm') {
+    if (raw === '') return '';
+    if (!/^\d{1,3}$/.test(raw)) throw new Error('Invalid rate: ' + raw);
+    return +raw;
+  }
+  if (period === 'note') {
+    var s = raw.slice(0, 500);
+    return s.replace(/^=/, '＝');   // 開頭是 = 會被 Sheets 當成公式，換成全形等號
+  }
+  throw new Error('Unknown period: ' + period);
 }
 
 // 取得所有記錄（回傳資料物件）
-// 重複列用 OR 合併：任何一列為 true 就算 true
+// 重複列合併：勾選用 OR、次數取最大、打針時間合併、文字取第一個有填的
 function getAllRecordsData() {
   var sheet = getSheet();
   var rows  = sheet.getDataRange().getValues();
   var out   = {};
 
   for (var i = 1; i < rows.length; i++) {
-    var date = formatDate(rows[i][0]);
+    var r = rows[i];
+    var date = formatDate(r[0]);
     if (!date) continue;
-    if (!out[date]) out[date] = { am: false, pm: false, vomit: false, pant: false };
-    out[date].am    = out[date].am    || toBool(rows[i][1]);
-    out[date].pm    = out[date].pm    || toBool(rows[i][2]);
-    out[date].vomit = out[date].vomit || (rows[i].length > 3 ? toBool(rows[i][3]) : false);
-    out[date].pant  = out[date].pant  || (rows[i].length > 4 ? toBool(rows[i][4]) : false);
+    if (!out[date]) out[date] = { am: false, pm: false, vomit: 0, pant: false, inj: [], brAm: null, brPm: null, note: '' };
+    var o = out[date];
+    o.am    = o.am    || toBool(r[1]);
+    o.pm    = o.pm    || toBool(r[2]);
+    o.vomit = Math.max(o.vomit, toCount(r[3]));
+    o.pant  = o.pant  || toBool(r[4]);
+    var times = cellText(r[5]).split(',');
+    for (var t = 0; t < times.length; t++) {
+      var hm = times[t].trim();
+      if (/^\d{2}:\d{2}$/.test(hm) && o.inj.indexOf(hm) < 0) o.inj.push(hm);
+    }
+    o.inj.sort();
+    o.brAm = o.brAm || toRate(r[6]);
+    o.brPm = o.brPm || toRate(r[7]);
+    o.note = o.note || cellText(r[8]);
   }
   return out;
 }
 
 // 寫入或更新一筆記錄（回傳資料物件）
 // 更新所有相同日期的列，防止重複列造成讀寫不一致
-function setRecordData(date, period, value) {
+function setRecordData(date, period, raw) {
   if (!date || !period) return { error: 'Missing params' };
   if (!isValidDate(date)) return { error: 'Invalid date: ' + date };
-  var col = colForPeriod(period);
-  if (col === -1) return { error: 'Unknown period: ' + period };
+  var col = COL[period];
+  if (!col) return { error: 'Unknown period: ' + period };
+  var value = parseValue(period, raw);
 
-  var sheet      = getSheet();
-  var rows       = sheet.getDataRange().getValues();
-  var matchedIdx = [];
+  // 兩支手機同時寫入新的一天時，避免各自新增一列
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet      = getSheet();
+    var rows       = sheet.getDataRange().getValues();
+    var matchedIdx = [];
 
-  for (var i = 1; i < rows.length; i++) {
-    if (formatDate(rows[i][0]) === date) {
-      matchedIdx.push(i + 1); // Sheets 從 1 起算
+    for (var i = 1; i < rows.length; i++) {
+      if (formatDate(rows[i][0]) === date) matchedIdx.push(i + 1); // Sheets 從 1 起算
     }
-  }
 
-  if (matchedIdx.length === 0) {
-    var newRow = [date, false, false, false, false];
-    newRow[col - 1] = value;
-    sheet.appendRow(newRow);
-  } else {
+    if (matchedIdx.length === 0) {
+      sheet.appendRow([date, false, false, 0, false]);
+      matchedIdx.push(sheet.getLastRow());
+    }
     // 更新所有找到的列（處理重複列）
-    for (var j = 0; j < matchedIdx.length; j++) {
-      sheet.getRange(matchedIdx[j], col).setValue(value);
-    }
+    for (var j = 0; j < matchedIdx.length; j++) writeCell(sheet, matchedIdx[j], col, value);
+  } finally {
+    lock.releaseLock();
   }
 
   return { ok: true };
+}
+
+function writeCell(sheet, row, col, value) {
+  var range = sheet.getRange(row, col);
+  if (TEXT_COLS.indexOf(col) >= 0) range.setNumberFormat('@');
+  range.setValue(value);
 }
 
 // ── 工具函式 ──────────────────────────────────────────────────────────────────
@@ -100,18 +141,21 @@ function getSheet() {
   var sheet = ss.getSheetByName('MedLog');
   if (!sheet) {
     sheet = ss.insertSheet('MedLog');
-    sheet.appendRow(['date', 'am', 'pm', 'vomit', 'pant']);
+    sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
     sheet.setColumnWidth(1, 120);
-    sheet.setColumnWidth(2, 70);
-    sheet.setColumnWidth(3, 70);
-    sheet.setColumnWidth(4, 70);
-    sheet.setColumnWidth(5, 70);
-  } else {
-    // 舊 Sheet 自動補上 vomit / pant 標題欄
-    var lastCol = sheet.getLastColumn();
-    if (lastCol < 4) sheet.getRange(1, 4).setValue('vomit');
-    if (lastCol < 5) sheet.getRange(1, 5).setValue('pant');
+    for (var c = 2; c <= 8; c++) sheet.setColumnWidth(c, 70);
+    sheet.setColumnWidth(6, 130);
+    sheet.setColumnWidth(9, 260);
+    sheet.getRange('F:F').setNumberFormat('@');
+    sheet.getRange('I:I').setNumberFormat('@');
+  } else if (sheet.getLastColumn() < HEADERS.length) {
+    // 舊 Sheet 自動補上新的標題欄
+    for (var k = sheet.getLastColumn(); k < HEADERS.length; k++) {
+      sheet.getRange(1, k + 1).setValue(HEADERS[k]);
+    }
+    sheet.getRange('F:F').setNumberFormat('@');
+    sheet.getRange('I:I').setNumberFormat('@');
   }
   return sheet;
 }
@@ -146,6 +190,24 @@ function formatDate(val) {
   return s;
 }
 
+// 文字欄；萬一某格被 Sheets 轉成時間，轉回 HH:mm
+function cellText(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, sheetTimeZone(), 'HH:mm');
+  return String(v == null ? '' : v).trim();
+}
+
 function toBool(v) {
   return v === true || v === 'TRUE' || v === 1 || v === '1';
+}
+
+// 嘔吐次數：舊資料的 TRUE 算 1 次
+function toCount(v) {
+  if (toBool(v)) return 1;
+  var n = parseInt(v, 10);
+  return n > 0 ? n : 0;
+}
+
+function toRate(v) {
+  var n = parseInt(v, 10);
+  return n > 0 ? n : null;
 }
